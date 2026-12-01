@@ -22,15 +22,22 @@ dp = Dispatcher()
 async def command_start(message: types.Message):
   await message.answer(f'Привет, {message.from_user.first_name}! Я — антиспам-бот, который поможет справиться со спамом в твоём чате. Чтобы я смог это сделать, нужно добавить меня в чат как участника и дать мне права администратора.')
 
-# Создаём кнопку, на которую нужно нажать пользователю, чтобы подтвердить, что он человек.
-button = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='Я не бот.', callback_data='')]])
-
 # Реакция бота на нового участника в чате.
 @dp.chat_member(ChatMemberUpdatedFilter(member_status_changed = LEFT >> MEMBER))
 async def checking_user(event: ChatMemberUpdated):
   user = event.new_chat_member.user
-  await bot.restrict_chat_member(chat_id=event.chat.id, user_id=user.id, permissions=ChatPermissions(can_send_messages=False), until_date=time)
+  await bot.restrict_chat_member(chat_id=event.chat.id, user_id=user.id, permissions=ChatPermissions(can_send_messages=False))
+  # Создаём кнопку, на которую нужно нажать пользователю, чтобы подтвердить, что он человек.
+  button = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='Я не бот.', callback_data=f'verify:{user.id}')]])
   await bot.send_message(chat_id=event.chat.id, text=f'{user.mention_html()}, добро пожаловать в чат. Перед тем, как написать своё первое сообщение, я должен убедиться, что Вы не бот.', parse_mode='HTML', reply_markup=button)
+  
+# Проверяем, что кнопку нажал именно тот пользователь, который нам нужен.
+@dp.callback_query(F.data.startswith('verify:'))
+if callback.from_user.id != user.id:
+  await callback.answer('Это кнопка не для Вас!', show_alert=True)
+  return
+else:
+  await bot.restrict_chat_member(chat
 
 async def main():
   # Сбрасываем очередь старых событий, чтобы бот отвечал только на новые.
