@@ -5,6 +5,7 @@ import asyncio
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart, ChatMemberUpdatedFilter, LEFT, MEMBER
 from aiogram.enums import ChatType
+from aiogram.types import ChatPermissions, ChatMemberUpdated
 from datetime import datetime, timedelta, timezone
 
 # Загружаем переменные из .env в окружение.
@@ -13,6 +14,7 @@ load_dotenv()
 # Получаем токен.
 token = os.getenv("bot_token")
 
+# Инициализируем бота и диспетчера.
 bot = Bot(token=token)
 dp = Dispatcher()
 
@@ -26,9 +28,10 @@ async def command_start(message: types.Message):
 
 # Реакция бота на нового участника в чате.
 @dp.chat_member(ChatMemberUpdatedFilter(member_status_changed = LEFT >> MEMBER))
-async def checking_user(user: types.User):
-  await bot.restrict_chat_member(chat_id=message.chat.id, user_id=user_id, permissions=ChatPermissions(can_send_messages=False), until_date=time)
-  
+async def checking_user(event: ChatMemberUpdated):
+  user = event.new_chat_member.user
+  await bot.restrict_chat_member(chat_id=event.chat.id, user_id=user.id, permissions=ChatPermissions(can_send_messages=False), until_date=time)
+  await bot.send_message(chat_id=event.chat.id, text=f'{user}, добро пожаловать в чат. Перед тем, как написать своё первое сообщение, я должен убедиться, что Вы не бот.')
 
 async def main():
   # Сбрасываем очередь старых событий, чтобы бот отвечал только на новые.
