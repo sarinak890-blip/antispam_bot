@@ -2,8 +2,9 @@
 import os
 from dotenv import load_dotenv
 import asyncio
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import CommandStart
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import CommandStart, ChatMemberUpdatedFilter, LEFT, MEMBER
+from aiogram.enums import ChatType
 
 # Загружаем переменные из .env в окружение.
 load_dotenv()
@@ -15,12 +16,18 @@ bot = Bot(token=token)
 dp = Dispatcher()
 
 # Реакция бота на команду /start — объяснение своих функций.
-@dp.message(CommandStart())
+@dp.message(CommandStart(), F.chat.type == ChatType.PRIVATE)
 async def command_start(message: types.Message):
   await message.answer(f'Привет, {message.from_user.first_name}! Я — антиспам-бот, который поможет справиться со спамом в твоём чате. Чтобы я смог это сделать, нужно добавить меня в чат как участника и дать мне права администратора.')
 
+# Реакция бота на нового участника в чате.
+@dp.chat_member(ChatMemberUpdatedFilter(member_status_changed = LEFT >> MEMBER))
+async def 
+
 async def main():
-  await dp.start_polling(bot)
+  # Сбрасываем очередь старых событий, чтобы бот отвечал только на новые.
+  await bot.delete_webhook(drop_pending_updates=True)
+  await dp.start_polling(bot, allowed_updates=chat_member) # Разрешаем боту получать сведения о новых участниках чата.
 
 if __name__ == "__main__":
   asyncio.run(main())
