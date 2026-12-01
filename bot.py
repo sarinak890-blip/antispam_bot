@@ -33,11 +33,15 @@ async def checking_user(event: ChatMemberUpdated):
   
 # Проверяем, что кнопку нажал именно тот пользователь, который нам нужен.
 @dp.callback_query(F.data.startswith('verify:'))
-if callback.from_user.id != user.id:
-  await callback.answer('Это кнопка не для Вас!', show_alert=True)
-  return
-else:
-  await bot.restrict_chat_member(chat
+async def verify_user(callback: types.CallbackQuery):
+  id = int(callback.data.split(':')[1])
+  if callback.from_user.id != id:
+    await callback.answer('Это кнопка не для Вас!', show_alert=True)
+    return
+  else:
+    await bot.restrict_chat_member(chat_id=callback.message.chat.id, user_id = id, permissions=ChatPermissions(can_send_messages=True, can_send_audios=True, can_send_documents=True, can_send_photos=True, can_send_videos=True, can_send_other_messages=True, can_add_web_page_previews=True))
+    await callback.message.delete()
+    await callback.answer('Проверка пройдена!')
 
 async def main():
   # Сбрасываем очередь старых событий, чтобы бот отвечал только на новые.
